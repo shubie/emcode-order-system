@@ -118,25 +118,56 @@ OrderProcessing.list_orders_by_status(:pending)
 
 ### Option B: Docker Compose (no local Erlang/Elixir)
 
-Place `Dockerfile` and `docker-compose.yml` in the project root (same folder as `mix.exs`).
+This option allows you to run the entire system (Application + RabbitMQ) without installing Erlang or Elixir locally.
 
-1. Build and start RabbitMQ + the app:
+**Prerequisites:**
+- Docker Desktop installed and running.
+
+**1. Start the System**
+Build the container and start RabbitMQ + the app in the background:
 ```bash
-docker compose up --build
+docker compose up -d --build
+```
+*Note: The app container runs `mix run --no-halt` but does not auto-start consumers. You will control it via an interactive shell.*
+
+**2. Access RabbitMQ Dashboard**
+- URL: http://localhost:15672
+- Credentials: `guest` / `guest`
+
+**3. Interactive Mode (IEx)**
+To interact with the running system, launch an IEx shell inside the app container:
+```bash
+docker compose run --rm app iex -S mix
 ```
 
-2. Open RabbitMQ management UI:
-- http://localhost:15672 (default `guest` / `guest`)
-
-3. Attach an interactive shell inside the container:
-```bash
-docker compose exec app iex -S mix
-```
-
-4. In `iex`, start consumers and submit an order:
+Inside the IEx shell:
 ```elixir
+# 1. Start consumers
 OrderProcessing.start_consumers(5)
-{:ok, order} = OrderProcessing.submit_order(%{user_id: "user123", amount: 99.99})
+
+# 2. Submit an order
+{:ok, order} = OrderProcessing.submit_order(%{user_id: "docker_user", amount: 50.0})
+
+# 3. Check status
+OrderProcessing.list_orders_by_status(:completed)
+```
+*Exit IEx by pressing `Ctrl+C` twice.*
+
+**4. Running Tests in Docker**
+Run the full test suite inside the container:
+```bash
+docker compose run --rm app mix test
+```
+
+Run only the heavy load test:
+```bash
+docker compose run --rm app mix test --only load
+```
+
+**5. Cleanup**
+Stop containers and remove volumes (clears RabbitMQ data):
+```bash
+docker compose down -v
 ```
 
 ## Running Tests
