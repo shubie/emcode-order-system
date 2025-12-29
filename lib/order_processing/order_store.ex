@@ -11,6 +11,7 @@ defmodule OrderProcessing.OrderStore do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
 
+  @impl true
   def init(_opts) do
     :ets.new(@table_name, [:set, :public, :named_table, read_concurrency: true, write_concurrency: true])
     {:ok, %{}}

@@ -15,12 +15,14 @@ defmodule OrderProcessing.OrderConsumer do
     {:via, Registry, {OrderProcessing.ConsumerRegistry, id}}
   end
 
+  @impl true
   def init(consumer_id) do
     Logger.info("Starting consumer #{consumer_id}")
     send(self(), :consume)
     {:ok, %{id: consumer_id, channel: nil, consumer_tag: nil}}
   end
 
+  @impl true
   def handle_info(:consume, state) do
     case QueueManager.open_channel() do
       {:ok, channel} ->
@@ -69,6 +71,7 @@ defmodule OrderProcessing.OrderConsumer do
     {:noreply, state}
   end
 
+  @impl true
   def terminate(_reason, state) do
     if state.channel do
       _ = AMQP.Channel.close(state.channel)

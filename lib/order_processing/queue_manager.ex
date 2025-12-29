@@ -13,6 +13,7 @@ defmodule OrderProcessing.QueueManager do
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
 
+  @impl true
   def init(_opts) do
     case establish_connection() do
       {:ok, conn, chan} ->
@@ -52,6 +53,7 @@ defmodule OrderProcessing.QueueManager do
     GenServer.call(__MODULE__, :purge_queue)
   end
 
+  @impl true
   def handle_call({:publish, _order_id}, _from, %{publish_channel: nil} = state) do
     {:reply, {:error, :no_connection}, state}
   end
