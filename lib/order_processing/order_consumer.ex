@@ -83,8 +83,8 @@ defmodule OrderProcessing.OrderConsumer do
   defp process_order(order_id, consumer_id) do
     Logger.info("Consumer #{consumer_id} processing order #{order_id}")
 
-    processing_time_ms = Application.get_env(:order_processing, :processing_time_ms, 300)
-    failure_rate = Application.get_env(:order_processing, :failure_rate, 0.1)
+    processing_time_ms = Application.fetch_env!(:order_processing, :processing_time_ms)
+    failure_rate = Application.fetch_env!(:order_processing, :failure_rate)
 
     case OrderStore.get_order(order_id) do
       {:ok, order} ->

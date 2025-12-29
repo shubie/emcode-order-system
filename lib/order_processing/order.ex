@@ -16,7 +16,7 @@ defmodule OrderProcessing.Order do
   defstruct [:id, :user_id, :amount, :status, :created_at]
 
   @doc """
-  Creates a new order with pending status.
+  Creates a new order with pending status. Acts as a constructor generally.
   """
   def new(attrs) do
     %__MODULE__{
@@ -29,11 +29,13 @@ defmodule OrderProcessing.Order do
   end
 
   @doc """
-  Updates the status of an order.
+  Updates the status of an order. Ensure enforces the valid states only
   """
   def update_status(order, new_status) when new_status in [:pending, :processing, :completed, :failed] do
     %{order | status: new_status}
   end
+
+  def update_status(order, _new_status), do: order
 
   defp generate_id do
     :crypto.strong_rand_bytes(16)
