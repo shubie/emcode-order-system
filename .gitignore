@@ -21,3 +21,6 @@ order_processing-*.tar
 
 # Temporary files, for example, from tests.
 /tmp/
+
+console.log
+/console.log
